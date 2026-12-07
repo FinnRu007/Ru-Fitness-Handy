@@ -1,4 +1,4 @@
-// Töne, Sprachansagen, Vibration und die Tonspur für den gesperrten Bildschirm.
+// Pieptöne, Vibration und die Tonspur für den gesperrten Bildschirm. Bewusst keine Sprachausgabe.
 //
 // Ton-Modi:
 //  mix  – audioSession "ambient": mischt sich mit Musik (Spotify läuft weiter).
@@ -20,9 +20,7 @@ const VIBRATE = { tick: [40], go: [220, 100, 220], end: [400], finish: [200, 100
 const AC = window.AudioContext || window.webkitAudioContext;
 let ctx = null;
 let sessionType = null;
-let speechPrimed = false;
 let primed = false;
-let voice = null;
 
 const audioEl = new Audio();
 audioEl.preload = 'auto';
@@ -42,10 +40,6 @@ export function unlock() {
   if (AC) {
     if (!ctx) { try { ctx = new AC(); } catch { ctx = null; } }
     if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
-  }
-  if (!speechPrimed && 'speechSynthesis' in window) {
-    speechPrimed = true;
-    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { /* egal */ }
   }
   if (state.settings.soundMode === 'lock' && !primed) {
     primed = true;
@@ -95,33 +89,6 @@ export function play(name) {
     const t0 = ctx.currentTime + 0.03;
     for (const [f, off, dur] of PATTERNS[name] || []) tone(f, t0 + off, dur, v);
   } catch (e) { console.warn('Ton', e); } // Ton darf den Ablauf nie blockieren
-}
-
-// ---------- Sprache ----------
-function pickVoice() {
-  const vs = speechSynthesis.getVoices();
-  voice = vs.find(v => v.lang === 'de-DE' && v.localService) || vs.find(v => (v.lang || '').toLowerCase().startsWith('de')) || null;
-}
-if ('speechSynthesis' in window) {
-  pickVoice();
-  if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', pickVoice);
-}
-
-export function speak(text, { interrupt = false } = {}) {
-  if (!text || !state.settings.speech || !('speechSynthesis' in window)) return;
-  try {
-    if (interrupt) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE';
-    if (voice) u.voice = voice;
-    u.rate = 1.05;
-    u.volume = Math.min(1, state.settings.volume + 0.1);
-    speechSynthesis.speak(u);
-  } catch { /* egal */ }
-}
-
-export function stopSpeech() {
-  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch { /* egal */ }
 }
 
 // ---------- Tonspur (WAV, 8 kHz, 8 Bit mono) ----------
@@ -199,7 +166,7 @@ export function test() {
   if (state.settings.soundMode === 'lock') {
     playTrack(2.2, [{ t: 0.2, name: 'tick' }, { t: 1.0, name: 'go' }], 'Ton-Test');
   } else {
-    play('go');
+    play('tick');
+    setTimeout(() => play('go'), 800);
   }
-  setTimeout(() => speak('So klingt dein Trainer. Weiter geht\'s!'), 1100);
 }

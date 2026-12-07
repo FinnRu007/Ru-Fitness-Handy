@@ -6,7 +6,7 @@ import * as sound from './sound.js';
 import { $, esc, sheet, choice, confirmDlg, toast, stepper, wireSteppers, entriesHTML } from './ui.js';
 import { startWorkout, resumeActive, isOpen } from './session.js';
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const view = $('#view');
 let tab = ['trainings', 'uebungen', 'verlauf', 'einstellungen'].includes(state.ui.tab) ? state.ui.tab : 'trainings';
 
@@ -379,16 +379,15 @@ const toggle = (n, label, on, hint = '') => `<label class="row"><span>${label}${
 function renderSettings() {
   const s = state.settings;
   const modes = [
-    ['mix', 'Über Musik legen', 'Musik läuft weiter, Pieptöne und Ansagen kommen drüber. Der Bildschirm bleibt im Training an. iPhone: Lautlos-Schalter muss aus sein.'],
+    ['mix', 'Über Musik legen', 'Musik läuft weiter, die Pieptöne kommen drüber. Der Bildschirm bleibt im Training an. iPhone: Lautlos-Schalter muss aus sein.'],
     ['loud', 'Immer laut', 'Klingelt auch im Lautlos-Modus. Musik wird dabei pausiert.'],
-    ['lock', 'Auch bei gesperrtem Bildschirm', 'Pausen und Zeitübungen laufen als Tonspur weiter – du kannst das Handy sperren. Musik wird pausiert; gesperrt gibt es nur Pieptöne, keine Ansagen.'],
+    ['lock', 'Auch bei gesperrtem Bildschirm', 'Pausen und Zeitübungen laufen als Tonspur weiter – du kannst das Handy sperren. Musik wird dabei pausiert.'],
   ];
   view.innerHTML = `<header class="page-head"><h1>Einstellungen</h1></header>
     <section class="card set">
       <h3 class="card-title">Ton</h3>
       ${modes.map(([v, t, d]) => `<label class="radio"><input type="radio" name="soundMode" value="${v}" ${s.soundMode === v ? 'checked' : ''}><div><b>${t}${v === 'mix' ? ' <span class="tag">empfohlen</span>' : ''}</b><small>${d}</small></div></label>`).join('')}
       <label class="row"><span>Lautstärke</span><input type="range" name="volume" min="0.1" max="1" step="0.05" value="${s.volume}"></label>
-      ${toggle('speech', 'Sprachansagen', s.speech, 'Übung, Satz, Pause, „noch 10 Sekunden“')}
       ${toggle('countdown', 'Countdown-Pieps', s.countdown, '3 – 2 – 1 vor jedem Wechsel')}
       <button class="btn ghost wide" data-act="test-sound">🔊 Ton testen</button>
     </section>

@@ -6,7 +6,6 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 export const DEFAULT_SETTINGS = {
   soundMode: 'mix',   // mix = über Musik legen | loud = immer laut | lock = auch gesperrt (Tonspur)
   volume: 0.9,
-  speech: true,
   countdown: true,
   wakeLock: true,
   transition: 5,      // Mindestzeit zwischen zwei Sätzen, wenn eine Übung keine Pause hat
@@ -47,6 +46,7 @@ function normalize(s) {
   s.workouts = Array.isArray(s.workouts) ? s.workouts : [];
   s.history = Array.isArray(s.history) ? s.history : [];
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
+  delete s.settings.speech; // Sprachausgabe gibt es nicht mehr
   s.active = s.active || null;
   s.ui = s.ui || {};
   return s;
@@ -142,13 +142,6 @@ export function fmtSec(sec) {
   if (sec < 60) return sec + ' s';
   const m = Math.floor(sec / 60), s = sec % 60;
   return s ? `${m}:${p2(s)} min` : `${m} min`;
-}
-
-export function speakDur(sec) {
-  if (sec < 60) return sec + ' Sekunden';
-  const m = Math.floor(sec / 60), s = sec % 60;
-  const ms = m === 1 ? 'eine Minute' : m + ' Minuten';
-  return s ? `${ms} ${s}` : ms;
 }
 
 export const valueLabel = (mode, v) => mode === 'reps' ? `${v} Wdh.` : fmtSec(v);

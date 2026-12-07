@@ -1,7 +1,7 @@
 {
   "name": "Ru-Fitness",
   "short_name": "Ru-Fitness",
-  "description": "Trainings-Timer fürs Handy: Übungen, Trainings, Pausen mit Ton und Ansage.",
+  "description": "Trainings-Timer fürs Handy: Übungen, Trainings, Pausen mit Pieptönen.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

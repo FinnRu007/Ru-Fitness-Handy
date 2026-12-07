@@ -13,7 +13,7 @@ Alle Daten bleiben auf dem jeweiligen Handy.
 ## Funktionen
 - **Übungen**: Wiederholungen oder Zeit, Sätze, Pause, Notiz.
 - **Trainings**: Übungen in Reihenfolge, Aufwärmzeit, geschätzte Dauer.
-- **Geführter Ablauf**: Countdown-Ring, Pieptöne (3-2-1), Sprachansagen, geschaffte Wiederholungen mit +/− eintragen, Pause verlängern/überspringen.
+- **Geführter Ablauf**: Countdown-Ring, Pieptöne (3-2-1, Start, Pause), keine Sprachausgabe, geschaffte Wiederholungen mit +/− eintragen, Pause verlängern/überspringen.
 - **Ton-Modi**:
   - *Über Musik legen* (Standard): Musik läuft weiter, Töne kommen drüber, Bildschirm bleibt an.
   - *Immer laut*: klingt auch im Lautlos-Modus.

@@ -1,7 +1,7 @@
-// Trainings-Ablauf: Aufwärmen → Satz → Pause → … mit Countdown, Tönen, Ansagen.
+// Trainings-Ablauf: Aufwärmen → Satz → Pause → … mit Countdown und Pieptönen (keine Sprache).
 // Alle Zeiten hängen an Zeitstempeln (endAt), nicht an Zählern – so stimmt der
 // Timer auch nach einem Wechsel in eine andere App oder einem Neuladen.
-import { state, save, uid, buildSteps, fmtClock, fmtSec, speakDur, valueLabel } from './store.js';
+import { state, save, uid, buildSteps, fmtClock, fmtSec, valueLabel } from './store.js';
 import * as sound from './sound.js';
 import { esc, toast, choice, entriesHTML } from './ui.js';
 
@@ -39,7 +39,7 @@ export function resumeActive(onExit) {
   catchUp();
   if (!A()) return; // während des Aufholens fertig geworden
   renderStep();
-  if (A().idx !== before) announce(A().steps[A().idx]);
+  if (A().idx !== before) cue(A().steps[A().idx]);
 }
 
 function open(onExit) {
@@ -60,7 +60,6 @@ function close() {
   timer = null;
   releaseWake();
   sound.stopTrack();
-  sound.stopSpeech();
   root.hidden = true;
   root.innerHTML = '';
   refs = {};
@@ -80,7 +79,7 @@ function enterStep(i, base = Date.now(), quiet = false) {
   a.endAt = isTimed(st) ? base + stepDur(st) * 1000 : 0;
   a.reps = st.type === 'set' && st.mode === 'reps' ? st.value : 0;
   save();
-  if (!quiet) { cue(st); announce(st); }
+  if (!quiet) cue(st);
   renderStep();
   if (!quiet && !sound.trackActive()) syncTrack();
 }
@@ -98,23 +97,6 @@ function nextSetAfter(i) {
 
 const setLabel = st => (st.sets > 1 ? `Satz ${st.set} von ${st.sets}` : '');
 const target = st => valueLabel(st.mode, st.value);
-
-function announce(st) {
-  const a = A();
-  let text = '';
-  if (st.type === 'warmup') {
-    const nx = nextSetAfter(a.idx);
-    text = `Aufwärmen, ${speakDur(st.duration)}.` + (nx ? ` Danach ${nx.name}.` : '');
-  } else if (st.type === 'pause') {
-    const nx = nextSetAfter(a.idx);
-    text = `Pause, ${speakDur(st.duration)}.` + (nx ? ` Danach ${nx.name}${nx.sets > 1 ? ', Satz ' + nx.set : ''}.` : '');
-  } else {
-    const what = st.mode === 'reps' ? `${st.value} Wiederholungen` : speakDur(st.value);
-    text = `${st.name}. ${st.sets > 1 ? `Satz ${st.set} von ${st.sets}. ` : ''}${what}.`;
-  }
-  sound.stopSpeech();
-  setTimeout(() => { if (A() && A().steps[A().idx] === st) sound.speak(text); }, st.type === 'set' ? 900 : 700);
-}
 
 function mkEntry(st, actual, durSec, skipped = false) {
   return { exId: st.exId, name: st.name, mode: st.mode, set: st.set, sets: st.sets, planned: st.value, actual: Math.max(0, Math.round(actual)), duration: Math.round(durSec), skipped };
@@ -149,7 +131,7 @@ function tick() {
       const before = a.idx;
       catchUp();
       const b = A();
-      if (b && b.idx !== before) { const cur = b.steps[b.idx]; cue(cur); announce(cur); syncTrack(); }
+      if (b && b.idx !== before) { cue(b.steps[b.idx]); syncTrack(); }
       return;
     }
     const rem = (a.endAt - now) / 1000;
@@ -157,12 +139,6 @@ function tick() {
     const r = Math.ceil(rem);
     const D = stepDur(st);
     if (state.settings.countdown && D >= 4 && r <= 3 && !a.marks['c' + r]) { a.marks['c' + r] = 1; sound.play('tick'); }
-    if (D >= 25 && r === 10 && !a.marks.t10) {
-      a.marks.t10 = 1;
-      const nx = nextSetAfter(a.idx);
-      sound.speak(st.type === 'set' ? 'Noch zehn Sekunden.' : `Noch zehn Sekunden. Gleich: ${nx ? nx.name : 'geschafft'}.`);
-    }
-    if (st.type === 'set' && D >= 60 && r === Math.round(D / 2) && !a.marks.half) { a.marks.half = 1; sound.speak('Halbzeit.'); }
     updateTimer(rem, D);
   }
   updateElapsed();
@@ -178,8 +154,8 @@ function togglePause() {
   const a = A();
   const st = a.steps[a.idx];
   if (!isTimed(st)) return;
-  if (a.paused) { a.endAt = Date.now() + a.remaining; a.paused = false; sound.speak('Weiter.'); }
-  else { a.remaining = Math.max(0, a.endAt - Date.now()); a.paused = true; sound.stopSpeech(); }
+  if (a.paused) { a.endAt = Date.now() + a.remaining; a.paused = false; }
+  else { a.remaining = Math.max(0, a.endAt - Date.now()); a.paused = true; }
   save();
   renderStep();
   syncTrack(true);
@@ -278,9 +254,7 @@ function finish(quiet) {
   sound.stopTrack();
   releaseWake();
   if (!quiet) {
-    sound.play('finish');
-    setTimeout(() => sound.speak('Training geschafft. Stark gemacht!', { interrupt: true }), 900);
-  }
+    sound.play('finish');  }
   renderSummary(rec);
 }
 

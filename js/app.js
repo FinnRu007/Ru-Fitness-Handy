@@ -6,7 +6,7 @@ import * as sound from './sound.js';
 import { $, esc, sheet, choice, confirmDlg, toast, stepper, wireSteppers, entriesHTML } from './ui.js';
 import { startWorkout, resumeActive, isOpen } from './session.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const view = $('#view');
 let tab = ['trainings', 'uebungen', 'verlauf', 'einstellungen'].includes(state.ui.tab) ? state.ui.tab : 'trainings';
 
@@ -71,7 +71,7 @@ function renderTrainings() {
     return `<article class="card w-card" data-id="${w.id}">
       <div class="w-main" data-act="edit-w">
         <h3>${esc(w.name)}</h3>
-        <p class="muted small">${exs.length} ${exs.length === 1 ? 'Übung' : 'Übungen'} · ca. ${fmtDur(estimateSeconds(w))} · ${last ? 'zuletzt ' + relDay(last) : 'noch nie gemacht'}</p>
+        <p class="muted small">${exs.length} ${exs.length === 1 ? 'Übung' : 'Übungen'} · ca. ${fmtDur(estimateSeconds(w))}${last ? ' · zuletzt ' + relDay(last) : ''}</p>
         <div class="tags">${shown}${more}</div>
       </div>
       <button class="btn primary start-btn" data-act="start" aria-label="${esc(w.name)} starten">▶</button>

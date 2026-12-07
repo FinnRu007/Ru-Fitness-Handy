@@ -15,48 +15,24 @@ export const DEFAULT_SETTINGS = {
 
 export function seedState() {
   const mk = (name, mode, value, pause, sets, note = '') => ({ id: uid(), name, mode, value, pause, sets, note });
+  // Bewusst wenig: nur ein Startpunkt, den Rest legt jeder selbst an.
   const ex = {
-    // Beine
     knie: mk('Kniebeugen', 'reps', 15, 60, 3, 'Füße schulterbreit, Rücken gerade'),
-    ausfall: mk('Ausfallschritte', 'reps', 10, 60, 3, 'je Bein'),
-    bridge: mk('Hüftheben', 'reps', 15, 45, 3, 'auf dem Rücken liegend, Po hochdrücken'),
-    waden: mk('Wadenheben', 'reps', 20, 30, 3),
-    wand: mk('Wandsitzen', 'time', 45, 60, 2, 'Knie im rechten Winkel'),
-    // Oberkörper
     liege: mk('Liegestütze', 'reps', 10, 60, 3, 'zu schwer? Knie auf den Boden'),
-    klimm: mk('Klimmzüge', 'reps', 6, 90, 3, 'ohne Stange: Rudern unter einem Tisch'),
-    dips: mk('Dips', 'reps', 10, 90, 3, 'an Stuhl, Bank oder Barren'),
-    pike: mk('Schulter-Liegestütze', 'reps', 8, 60, 3, 'Po hoch, Kopf Richtung Boden'),
-    // Rumpf
+    ausfall: mk('Ausfallschritte', 'reps', 10, 60, 3, 'je Bein'),
+    plank: mk('Unterarmstütz', 'time', 45, 45, 3, 'Körper gerade wie ein Brett'),
     crunch: mk('Crunches', 'reps', 20, 45, 3),
     bein: mk('Beinheben', 'reps', 12, 45, 3, 'im Liegen, unterer Rücken bleibt am Boden'),
-    plank: mk('Unterarmstütz', 'time', 45, 45, 3, 'Körper gerade wie ein Brett'),
-    seit: mk('Seitstütz', 'time', 30, 15, 2, 'Satz 1 links, Satz 2 rechts'),
-    climber: mk('Bergsteiger', 'time', 30, 30, 3, 'Knie im Wechsel zur Brust, zügig'),
-    // Ausdauer
-    hampel: mk('Hampelmann', 'time', 40, 20, 3),
-    burpee: mk('Burpees', 'time', 30, 30, 3, 'in deinem Tempo, sauber bleiben'),
-    skip: mk('Knieheben auf der Stelle', 'time', 40, 20, 3, 'Knie hoch, Arme mitnehmen'),
-    // Dehnen
-    dVorn: mk('Dehnen: Oberschenkel vorne', 'time', 60, 0, 1, 'je Seite 30 Sekunden'),
-    dHinten: mk('Dehnen: Oberschenkel hinten', 'time', 60, 0, 1, 'je Seite 30 Sekunden'),
-    dHuefte: mk('Dehnen: Hüfte', 'time', 60, 0, 1, 'Ausfallschritt, Hüfte nach vorne schieben, je Seite 30 s'),
-    dBrust: mk('Dehnen: Brust & Schultern', 'time', 45, 0, 1, 'Hände hinter dem Rücken verschränken'),
-    dKind: mk('Dehnen: Rücken', 'time', 60, 0, 1, 'Kindhaltung: auf die Fersen setzen, Arme lang nach vorne'),
   };
   const now = Date.now();
   const w = (name, warmup, items) => ({ id: uid(), name, warmup, items: items.map(e => e.id), createdAt: now });
   return {
     version: 1,
-    seedVersion: 2,
+    seedVersion: 3,
     exercises: Object.values(ex),
     workouts: [
-      w('Ganzkörper', 60, [ex.knie, ex.liege, ex.ausfall, ex.bridge, ex.plank]),
-      w('Oberkörper', 60, [ex.liege, ex.klimm, ex.dips, ex.pike, ex.plank]),
-      w('Beine & Po', 60, [ex.knie, ex.ausfall, ex.bridge, ex.waden, ex.wand]),
-      w('Bauch & Rumpf', 30, [ex.crunch, ex.bein, ex.plank, ex.seit, ex.climber]),
-      w('Ausdauer (HIIT)', 30, [ex.hampel, ex.burpee, ex.climber, ex.skip]),
-      w('Dehnen', 0, [ex.dVorn, ex.dHinten, ex.dHuefte, ex.dBrust, ex.dKind]),
+      w('Ganzkörper', 60, [ex.knie, ex.liege, ex.ausfall, ex.plank]),
+      w('Bauch', 30, [ex.crunch, ex.bein, ex.plank]),
     ],
     history: [],
     settings: { ...DEFAULT_SETTINGS },
@@ -81,9 +57,14 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = normalize(JSON.parse(raw));
-      // Alte Beispieldaten (Version 1.0.0), noch unbenutzt → durch die neuen ersetzen
-      const old = !s.seedVersion && !s.history.length && !s.active
-        && s.workouts.map(x => x.name).join('|') === 'Ganzkörper|Klimmzugtag|Dehnen';
+      // Alte, noch unbenutzte Beispieldaten → durch die aktuellen ersetzen
+      const OLD_SEEDS = [
+        [11, 'Ganzkörper|Klimmzugtag|Dehnen'],
+        [22, 'Ganzkörper|Oberkörper|Beine & Po|Bauch & Rumpf|Ausdauer (HIIT)|Dehnen'],
+      ];
+      const sig = s.workouts.map(x => x.name).join('|');
+      const old = (s.seedVersion || 1) < 3 && !s.history.length && !s.active
+        && OLD_SEEDS.some(([n, names]) => s.exercises.length === n && sig === names);
       if (!old) return s;
       const fresh = normalize(seedState());
       fresh.settings = s.settings;

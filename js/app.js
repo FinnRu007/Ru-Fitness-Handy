@@ -6,7 +6,7 @@ import * as sound from './sound.js';
 import { $, esc, sheet, choice, confirmDlg, toast, stepper, wireSteppers, entriesHTML } from './ui.js';
 import { startWorkout, resumeActive, isOpen } from './session.js';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const view = $('#view');
 let tab = ['trainings', 'uebungen', 'verlauf', 'einstellungen'].includes(state.ui.tab) ? state.ui.tab : 'trainings';
 

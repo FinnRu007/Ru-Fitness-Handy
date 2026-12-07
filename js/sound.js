@@ -8,12 +8,12 @@
 //         die auch bei gesperrtem Bildschirm weiterspielt.
 import { state } from './store.js';
 
-// [Frequenz, Start, Dauer] in Sekunden
+// [Frequenz, Start, Dauer] in Sekunden – bewusst mittlere Tonlage (nicht schrill)
 export const PATTERNS = {
-  tick: [[880, 0, 0.12]],
-  go: [[988, 0, 0.16], [1319, 0.2, 0.16], [1760, 0.4, 0.38]],
-  end: [[784, 0, 0.22], [523, 0.27, 0.45]],
-  finish: [[523, 0, 0.16], [659, 0.18, 0.16], [784, 0.36, 0.16], [1047, 0.54, 0.65]],
+  tick: [[523, 0, 0.13]],
+  go: [[523, 0, 0.16], [659, 0.19, 0.16], [784, 0.38, 0.38]],
+  end: [[659, 0, 0.22], [440, 0.26, 0.45]],
+  finish: [[392, 0, 0.16], [494, 0.18, 0.16], [587, 0.36, 0.16], [784, 0.54, 0.6]],
 };
 const VIBRATE = { tick: [40], go: [220, 100, 220], end: [400], finish: [200, 100, 200, 100, 500] };
 
@@ -63,7 +63,7 @@ export function modeChanged() {
 function tone(f, start, dur, v) {
   const o = ctx.createOscillator();
   const g = ctx.createGain();
-  o.type = 'square';
+  o.type = 'triangle'; // weicher als Rechteck
   o.frequency.value = f;
   g.gain.setValueAtTime(0.0001, start);
   g.gain.exponentialRampToValueAtTime(v, start + 0.012);
@@ -85,7 +85,7 @@ export function play(name) {
   if (!ctx) return;
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
   try {
-    const v = Math.max(0.0002, state.settings.volume * 0.45);
+    const v = Math.max(0.0002, state.settings.volume * 0.8);
     const t0 = ctx.currentTime + 0.03;
     for (const [f, off, dur] of PATTERNS[name] || []) tone(f, t0 + off, dur, v);
   } catch (e) { console.warn('Ton', e); } // Ton darf den Ablauf nie blockieren
@@ -112,9 +112,9 @@ export function renderTrack(totalSec, cues) {
       for (let k = 0; k < len; k++) {
         const i = s0 + k;
         if (i < 0 || i >= n) continue;
-        const env = Math.min(1, k / 40, (len - k) / 40);
-        const x = Math.sin(2 * Math.PI * f * k / sr);
-        const val = (x >= 0 ? 0.6 : -0.6) + x * 0.4;
+        const env = Math.min(1, k / 60, (len - k) / 60);
+        const ph = (f * k / sr) % 1;
+        const val = 1 - 4 * Math.abs(ph - 0.5); // Dreieck, weich
         d[i] = Math.max(0, Math.min(255, 128 + Math.round(amp * env * val)));
       }
     }

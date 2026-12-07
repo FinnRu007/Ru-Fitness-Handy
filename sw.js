@@ -1,5 +1,5 @@
 // Offline-Cache. Bei jeder neuen Version CACHE hochzählen.
-const CACHE = 'rufit-v4';
+const CACHE = 'rufit-v5';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/app.js', './js/store.js', './js/ui.js', './js/sound.js', './js/session.js',
